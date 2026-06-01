@@ -1,0 +1,81 @@
+﻿1. Visão Geral e Contexto
+1.1 Introdução (Objetivo e Problemas Resolvidos)
+O sistema EventHub Solutions tem como objetivo centralizar e automatizar o gerenciamento de eventos acadêmicos e corporativos. A aplicação conceitual visa resolver os seguintes problemas operacionais diagnosticados no cliente:
+* Eliminação de gargalos e erros humanos decorrentes de inscrições manuais.
+* Prevenção contra a perda de informações cadastrais dos participantes.
+* Mitigação de vulnerabilidades por meio de barreiras de segurança para controle administrativo.
+* Organização estruturada para o armazenamento de mídias e arquivos (como banners).
+* Padronização na comunicação entre módulos via arquitetura de API unificada e monitorada.
+1.2 Público-alvo
+* Administradores / Organizadores: Usuários corporativos de back-office que gerenciam o ciclo de vida dos eventos (criação, edição, monitoramento de vagas e acompanhamento da saúde da aplicação).
+* Participantes (Clientes): Usuários finais que interagem com o sistema para buscar eventos disponíveis, realizar inscrições e baixar materiais de divulgação ou comprovantes.
+1.3 Regras de Negócio Fundamentais
+* RN01 - Unicidade de Evento: O sistema não deve permitir o agendamento de eventos duplicados (mesmo nome e mesma data), evitando conflitos de agenda e duplicidade no banco.
+* RN02 - Coerência Cronológica: A data e horário estipulados para o término de um evento devem obrigatoriamente ser posteriores à data e horário de início.
+* RN03 - Teto de Lotação: O ecossistema deve monitorar e bloquear novas adesões assim que o número de inscritos atingir o limite máximo de participantes definido para o evento.
+* RN04 - Barreira de Segurança: Operações de modificação de dados (criar, editar, deletar) são restritas e exigem validação de identidade prévia via token.
+* RN05 - Autocomplemento de Endereço: A inserção de um código postal (CEP) acionará uma rotina automatizada para buscar e preencher os dados de endereço correspondentes de forma transparente.
+2. Arquitetura do Sistema
+2.1 Diagrama Conceitual de Arquitetura (Fluxo de Conexão)
+O sistema opera sob o modelo de Arquitetura em Camadas, distribuindo as responsabilidades de forma que os times trabalhem em paralelo de forma independente. O fluxo teórico de uma requisição segue estritamente a ordem:
+Cliente (Front-End / Postman) ➔ Camada de Segurança (Middleware) ➔ Camada de Entrada (Controller) ➔ Camada de Negócio (Service) ➔ Camada de Persistência (Repository) ➔ Banco de Dados (MySQL)
+* Frente de Segurança (Middleware): Intercepta e avalia se a requisição possui as permissões necessárias antes de permitir o acesso às camadas internas da aplicação.
+* Camada Controller: Ponto de entrada que recebe a requisição HTTP, aciona os validadores estruturais de formato e define qual o status de resposta adequado para retornar ao cliente.
+* Camada Service: Onde se localizam as regras de negócio teóricas, as validações de calendário e as interações/chamadas com serviços de terceiros.
+* Camada Repository: Isolamento responsável por gerenciar conceitualmente a leitura, escrita e mapeamento das consultas no banco de dados.
+2.2 Stack Tecnológica Planejada
+* Frontend: HTML5, CSS3 e JavaScript (Vanilla).
+* Backend: Node.js como ambiente de execução principal com o framework Express.js.
+* Banco de Dados: MySQL (Modelo Relacional).
+* Intercâmbio de Dados: Formato estruturado JSON.
+* Autenticação: Modelo de Token estático de autorização trafegado via cabeçalho HTTP.
+2.3 Infraestrutura, Hospedagem e Deploy
+O ecossistema do EventHub Solutions adotará uma estratégia de arquitetura distribuída na nuvem, dividindo as responsabilidades de infraestrutura em provedores especializados para otimizar a escalabilidade e a facilidade de deploy:
+* Ambiente de Trabalho: Execução em ambiente local (localhost), utilizando isolamento de credenciais e variáveis sensíveis (como chaves de segurança e rotas de conexão) por meio de arquivos de configuração locais (.env).
+* Hospedagem do Frontend (Vercel): A interface estática da aplicação (HTML, CSS e JavaScript) será hospedada na Vercel. O deploy será baseado em gatilhos automáticos a cada atualização no repositório do Git, garantindo carregamento rápido e distribuição global via CDN.
+* Hospedagem do Backend (Render): O servidor em Node.js com Express.js será publicado na plataforma Render. A infraestrutura rodará como um serviço web conectado continuamente à branch principal do projeto, gerenciando o ciclo de vida da API e a execução do middleware de segurança.
+* Hospedagem do Banco de Dados (Railway): A instância relacional do MySQL será provisionada na nuvem da Railway. Essa escolha garante um banco de dados isolado do servidor de aplicação, com alta disponibilidade e métricas básicas de conexão para monitoramento.
+3. Banco de Dados
+3.1 Modelagem de Dados (Conceito Geral)
+Optou-se pelo uso de um Banco de Dados Relacional (MySQL), visando garantir a integridade referencial e a consistência das tabelas através de propriedades ACID.
+Estrutura Teórica da Entidade Evento:
+Conceitualmente, o banco mapeará as seguintes propriedades essenciais:
+* Código identificador único (ID numérico).
+* Nome descritivo do evento (com tamanho mínimo e máximo controlados).
+* Descrição detalhada do conteúdo ou cronograma.
+* Data e hora de início (formato de data válido).
+* Data e hora de término (formato de data válido).
+* Local físico ou virtual (incluindo campo para CEP).
+* Quantidade limite de participantes (limite numérico).
+* Metadados de Mídia (caminho de referência para o arquivo de imagem/banner salvo).
+3.2 Estratégia de Backups
+* Em Desenvolvimento: Versionamento dos diagramas e esquemas conceituais salvos diretamente na estrutura do projeto.
+* Em Produção: Configuração conceitual de rotinas automáticas de cópias de segurança gerenciadas diretamente pelo provedor de banco de dados  na nuvem.
+4. Integrações e APIs
+4.1 Padrão de Comunicação de API
+A comunicação do sistema seguirá rigorosamente o padrão REST, utilizando o formato JSON para troca de dados e mapeando os estados HTTP para indicar o resultado das operações de forma explícita.
+Padrão de Resposta JSON Planejado:
+* Cenário de Sucesso (HTTP 200/201): Retornará um objeto contendo uma marcação lógica positiva, uma mensagem textual descritiva da operação e o corpo dos dados processados.
+* Cenário de Erro (HTTP 400/401/403/404/409/500): Retornará obrigatoriamente uma marcação lógica negativa, a justificativa detalhada da falha e o respectivo código de erro numérico.
+4.3 APIs de Terceiros e Automações
+* Serviço de Localização Externa (ViaCEP): Integração planejada com o serviço público do ViaCEP. Durante a submissão de dados de um evento, o sistema capturará o código postal para preencher os dados geográficos e evitar preenchimentos errados.
+* Mecanismo de Webhooks: Previsão de um gatilho de disparo que, após a criação confirmada de um evento, enviará um pacote de dados JSON para uma URL externa cadastrada, simulando futuras integrações com sistemas de disparos de e-mails, alertas ou certificados.
+5. Segurança e Desempenho
+5.1 Autenticação e Autorização
+* Modelo: Controle de acesso baseado em Token Estático inserido no cabeçalho das requisições administrativas.
+* Funcionamento: O componente de segurança (Middleware) intercepta as rotas protegidas e analisa se o token enviado confere com a chave padrão. Caso seja inválido ou omitido, o acesso é bloqueado imediatamente com códigos de resposta padrão para "Não Autorizado" (401) ou "Proibido" (403).
+5.2 Tratamento de Dados (Conformidade Geral com LGPD)
+Alinhado com as boas práticas de proteção de dados, o sistema coletará e armazenará apenas as informações estritamente necessárias para a operação da atividade (dados organizacionais do evento), evitando o acúmulo desnecessário de dados pessoais sensíveis dos organizadores e participantes sem necessidade explícita.
+5.3 Resiliência e Escalabilidade Conceitual
+Para garantir que a API principal não fique indisponível devido a falhas ou lentidões em serviços externos, serão idealizadas políticas teóricas de:
+* Tempo Limite (Timeout): Tempo máximo tolerado de espera para respostas de APIs externas para que a aplicação não trave.
+* Tentativas Automáticas: Mecanismo para tentar refazer uma requisição externa que falhou por instabilidade momentânea da rede em intervalos crescentes antes de decretar falha no serviço.
+6. Testes e Implantação
+6.1 Estratégia de Testes Conceituais
+Como o código ainda será desenvolvido nas próximas semanas, a estratégia inicial da Sprint 0 foca no mapeamento de cenários de teste através do Postman:
+* Cenários Positivos: Validação do fluxo correto com o envio de dados válidos, esperando retornos estruturados com status 200 ou 201.
+* Cenários de Validação Extrema: Testar o comportamento do sistema ao receber dados em branco, formatos incorretos ou datas inválidas, esperando o bloqueio com status 400.
+* Cenários de Invasão: Testar rotas que exigem credenciais administrativas sem o envio do token Bearer correto para garantir o bloqueio com status 401 ou 403.
+6.2 Monitoramento, Logs e Diagnóstico (Observabilidade)
+* Rastreabilidade: Planejamento de registros automáticos no console para cada requisição contendo dados básicos da transação (Timestamp do momento exato, Método HTTP utilizado, Rota acessada e o Status de resposta gerado).
+* Verificação de Integridade: Criação da rota exclusiva voltada para diagnóstico em tempo real, informando de forma extremamente simples se o servidor está ativo e com suas conexões operantes.
