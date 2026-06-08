@@ -1,0 +1,21 @@
+﻿Relatório de Entrega – Time 7 (Deploy, Logs & Healthcheck)
+Sprint: EventHub – Desenvolvimento Focado (Aulas 2 e 3) 
+1. Tecnologia e Linguagem Utilizada:
+* Linguagem: JavaScript (Node.js)
+* Framework: Express
+* Motivo da escolha: Permite criar um servidor leve muito rápido, ideal para rodar middlewares de logs e APIs de monitoramento de forma independente.
+2. O que o nosso grupo fez hoje:
+Como o projeto geral da turma ainda não estava pronto, o Time 7 trabalhou de forma independente e criou um servidor de testes do zero para avançar com o nosso escopo. Implementámos:
+* Configuração com Variáveis de Ambiente (.env): Criámos um arquivo .env para isolar as configurações com as variáveis obrigatórias: “APP_NAME=EventHub” e “APP_VERSION=1.0”.
+* Endpoint de Healthcheck: Criámos a rota “GET/health" que responde com o Status HTTP 200 OK e o JSON exato {"status":"ok"} para mostrar que o sistema está online.
+* Sistema de Logs Estruturados: Criámos a lógica que mostra no terminal, em tempo real, quando uma requisição é recebida, quando um evento dá sucesso e quando acontece algum erro.
+3. Sobre o Banco de Dados (Estratégia do Grupo):
+* Nota importante: Não utilizamos banco de dados nesta entrega. 
+* Para validar o nosso módulo e não ficar travado à espera dos outros grupos, o Time 7 simulou as respostas de sucesso e erro diretamente na memória do servidor. Isso permitiu testar a captura de logs perfeitamente.
+4. Exemplos de Logs que o nosso sistema gera no terminal:
+Requisição Recebida: [Requisição] Método: GET|Rota: /health(Disparado a cada chamada na API).
+Sucesso Simulado: [Log Sucesso] Evento "Nome do Evento" criado com sucesso! (Disparado ao simular a criação de um evento).
+Erros e Exceções: [Log Erro/Exceção] Falha: Campo obrigatório em falta! (Disparado quando algo falha no sistema).
+5. Dificuldades que superámos hoje:
+* Erro de Módulos (Express): Logo no início, o console deu um erro de “Cannot find module 'express' ”. Resolvemos rapidamente rodando o comando npm install express dotenv no terminal.
+* Avanço Autónomo: Conseguimos validar 100% dos requisitos técnicos do Time 7 sem depender do ritmo das outras equipes, usando as rotas de teste simuladas para gerar os logs que o professor vai avaliar.
