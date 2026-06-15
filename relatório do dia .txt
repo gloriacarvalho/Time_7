@@ -1,0 +1,6 @@
+﻿Tecnologia e Linguagem Utilizada:
+Github, JS e Node
+O que fizemos hoje: 
+Concluímos a integração do módulo de deploy ao repositório principal da turma, cumprindo a etapa necessária para a finalização e entrega do Projeto Integrador.
+
+Impedimentos: Enfrentamos problemas no tempo de integração. Devido a instabilidades na  rede e a inconsistências na padronização do código recebido
